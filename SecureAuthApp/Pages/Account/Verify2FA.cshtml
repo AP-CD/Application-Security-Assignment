@@ -1,0 +1,140 @@
+@page
+@model SecureAuthApp.Pages.Account.Verify2FAModel
+@{
+    ViewData["Title"] = "Two-Factor Authentication";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-lock"></i> Two-Factor Authentication
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsLocked)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-lock"></i>
+                            <strong>Account Locked</strong>
+                            <p class="mb-0">Your account has been locked due to too many failed verification attempts. Please try again in 15 minutes.</p>
+                        </div>
+                        <div class="d-grid">
+                            <a asp-page="/Account/Login" class="btn btn-primary">
+                                <i class="bi bi-arrow-left"></i> Back to Login
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <div class="text-center mb-4">
+                            <div class="mb-3">
+                                <i class="bi bi-phone" style="font-size: 4rem; color: #0d6efd;"></i>
+                            </div>
+                            <p class="lead">Enter Verification Code</p>
+                            <p class="text-muted">
+                                Open your authenticator app and enter the 6-digit code, or use one of your backup codes.
+                            </p>
+                        </div>
+
+                        <form method="post">
+                            <input type="hidden" asp-for="Input.ReturnUrl" />
+                            
+                            <div class="mb-4">
+                                <label asp-for="Input.Code" class="form-label">Verification Code</label>
+                                <input asp-for="Input.Code" 
+                                       class="form-control form-control-lg text-center" 
+                                       placeholder="000000" 
+                                       maxlength="10"
+                                       style="font-size: 2rem; letter-spacing: 0.3rem;"
+                                       autofocus />
+                                <span asp-validation-for="Input.Code" class="text-danger"></span>
+                                
+                                @if (Model.RemainingAttempts.HasValue && Model.RemainingAttempts <= 2)
+                                {
+                                    <div class="form-text text-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> 
+                                        <strong>Warning:</strong> @Model.RemainingAttempts attempt(s) remaining before lockout
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle"></i> Enter the 6-digit code from your app, or a backup code
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle"></i> Verify
+                                </button>
+                                <button type="submit" asp-page-handler="Cancel" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+
+                        <hr class="my-4" />
+
+                        <div class="text-center">
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-question-circle"></i> Lost your authenticator device?
+                            </p>
+                            <p class="text-muted small">
+                                Use one of your backup codes to access your account, then set up 2FA again.
+                            </p>
+                            <p class="text-muted small mt-3">
+                                <i class="bi bi-shield-check"></i> Your security is our priority
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-3 border-info">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-lightbulb"></i> Tips
+                    </h6>
+                    <ul class="small mb-0">
+                        <li>Make sure your device's time is synchronized correctly</li>
+                        <li>Codes refresh every 30 seconds</li>
+                        <li>Each backup code can only be used once</li>
+                        <li>After 5 failed attempts, your account will be locked for 15 minutes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Auto-format code input (allow digits only)
+        document.querySelector('input[name="Input.Code"]')?.addEventListener('input', function(e) {
+            // Allow both 6-digit codes and backup codes (alphanumeric)
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+
+        // Auto-submit when 6 digits entered
+        document.querySelector('input[name="Input.Code"]')?.addEventListener('keyup', function(e) {
+            if (this.value.length === 6 && /^\d{6}$/.test(this.value)) {
+                // Optional: auto-submit after 6 digits
+                // this.form.submit();
+            }
+        });
+    </script>
+}

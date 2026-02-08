@@ -1,0 +1,129 @@
+@page
+@model SecureAuthApp.Pages.Account.Disable2FAModel
+@{
+    ViewData["Title"] = "Disable Two-Factor Authentication";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-x"></i> Disable Two-Factor Authentication
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle-fill"></i> Warning
+                        </h5>
+                        <p>
+                            Disabling Two-Factor Authentication will make your account <strong>less secure</strong>. 
+                            You will no longer need to enter a verification code when logging in.
+                        </p>
+                        <hr />
+                        <p class="mb-0">
+                            <strong>Are you sure you want to proceed?</strong>
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6><i class="bi bi-shield-x"></i> What will happen:</h6>
+                        <ul class="text-muted">
+                            <li>Your authenticator app setup will be removed</li>
+                            <li>All backup codes will be invalidated</li>
+                            <li>You'll only need your password to login</li>
+                            <li>You can re-enable 2FA at any time</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        <div class="mb-3">
+                            <label asp-for="Input.Password" class="form-label">
+                                <i class="bi bi-key"></i> Confirm Your Password
+                            </label>
+                            <input asp-for="Input.Password" 
+                                   class="form-control" 
+                                   placeholder="Enter your current password" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                            <div class="form-text">
+                                For security, please enter your password to confirm this action.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input asp-for="Input.ConfirmDisable" 
+                                       class="form-check-input" 
+                                       type="checkbox" />
+                                <label asp-for="Input.ConfirmDisable" class="form-check-label">
+                                    I understand that disabling 2FA will reduce my account security
+                                </label>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmDisable" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg" id="disableBtn" disabled>
+                                <i class="bi bi-shield-x"></i> Yes, Disable 2FA
+                            </button>
+                            <a asp-page="/Account/Dashboard" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> No, Keep 2FA Enabled
+                            </a>
+                        </div>
+                    </form>
+
+                    <hr class="my-4" />
+
+                    <div class="text-center">
+                        <p class="text-muted small">
+                            <i class="bi bi-info-circle"></i> 
+                            Need help? Contact support or refer to our security documentation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Recommendation -->
+            <div class="card mt-3 border-success">
+                <div class="card-body">
+                    <h6 class="card-title text-success">
+                        <i class="bi bi-lightbulb"></i> Security Recommendation
+                    </h6>
+                    <p class="card-text small mb-0">
+                        We strongly recommend keeping Two-Factor Authentication enabled. 
+                        It provides an additional layer of security that protects your account 
+                        even if someone discovers your password.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Enable/disable submit button based on checkbox
+        document.querySelector('input[name="Input.ConfirmDisable"]')?.addEventListener('change', function() {
+            document.getElementById('disableBtn').disabled = !this.checked;
+        });
+
+        // Show confirmation dialog before form submission
+        document.querySelector('form')?.addEventListener('submit', function(e) {
+            if (!confirm('Are you absolutely sure you want to disable Two-Factor Authentication? This will make your account less secure.')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+}

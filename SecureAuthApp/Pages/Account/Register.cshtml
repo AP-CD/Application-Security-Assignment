@@ -1,0 +1,276 @@
+@page
+@model SecureAuthApp.Pages.Account.RegisterModel
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Register";
+    var siteKey = Configuration["ReCaptcha:SiteKey"];
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Join Ace Job Agency</h2>
+                    <p class="mb-0 small">Complete your membership registration below</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="registerForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Input.FirstName" class="form-label"></label>
+                                <input asp-for="Input.FirstName" class="form-control" />
+                                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Input.LastName" class="form-label"></label>
+                                <input asp-for="Input.LastName" class="form-control" />
+                                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Gender" class="form-label"></label>
+                            <select asp-for="Input.Gender" class="form-select">
+                                <option value="">-- Select Gender --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                            <span asp-validation-for="Input.Gender" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.NRIC" class="form-label"></label>
+                            <input asp-for="Input.NRIC" class="form-control" placeholder="e.g., S1234567A" />
+                            <span asp-validation-for="Input.NRIC" class="text-danger"></span>
+                            <small class="form-text text-muted">Your NRIC will be encrypted for security</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" class="form-control" type="email" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Input.Password" class="form-label"></label>
+                                <input asp-for="Input.Password" class="form-control" type="password" id="passwordInput" />
+                                <span asp-validation-for="Input.Password" class="text-danger"></span>
+                                
+                                <!-- Password Strength Indicator -->
+                                <div class="mt-2" id="passwordStrengthContainer" style="display:none;">
+                                    <div class="progress" style="height: 8px;">
+                                        <div id="passwordStrengthBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <div class="mt-1">
+                                        <small id="passwordStrengthText" class="fw-bold"></small>
+                                    </div>
+                                    <ul id="passwordFeedback" class="small mt-1 mb-0 ps-3"></ul>
+                                </div>
+                                
+                                <small class="form-text text-muted d-block mt-1">
+                                    <strong>Strong password requirements:</strong><br/>
+                                    • Min 12 characters<br/>
+                                    • Uppercase letters (A-Z)<br/>
+                                    • Lowercase letters (a-z)<br/>
+                                    • Numbers (0-9)<br/>
+                                    • Special characters (@@$!%*?&_#^()-+=)
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                                <input asp-for="Input.ConfirmPassword" class="form-control" type="password" />
+                                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.DateOfBirth" class="form-label"></label>
+                            <input asp-for="Input.DateOfBirth" class="form-control" type="date" 
+                                   min="@DateTime.Now.AddYears(-120).ToString("yyyy-MM-dd")" 
+                                   max="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                   placeholder="Select your date of birth" />
+                            <span asp-validation-for="Input.DateOfBirth" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Resume" class="form-label"></label>
+                            <input asp-for="Input.Resume" class="form-control" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" />
+                            <span asp-validation-for="Input.Resume" class="text-danger"></span>
+                            <small class="form-text text-muted">Upload your resume (.pdf, .docx, .jpg, .jpeg, or .png)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.WhoAmI" class="form-label"></label>
+                            <textarea asp-for="Input.WhoAmI" class="form-control" rows="4" 
+                                      placeholder="Tell us about yourself (all special characters allowed)"></textarea>
+                            <span asp-validation-for="Input.WhoAmI" class="text-danger"></span>
+                        </div>
+
+                        <!-- Hidden field for reCAPTCHA token -->
+                        <input type="hidden" id="recaptchaToken" name="RecaptchaToken" />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check"></i> Protected by reCAPTCHA
+                            </small>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <p>Already have an account? <a asp-page="/Account/Login">Login here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // Client-side password strength checker
+        document.getElementById('passwordInput').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const container = document.getElementById('passwordStrengthContainer');
+            const bar = document.getElementById('passwordStrengthBar');
+            const text = document.getElementById('passwordStrengthText');
+            const feedback = document.getElementById('passwordFeedback');
+            
+            if (password.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            
+            // Calculate strength
+            let score = 0;
+            const checks = {
+                length: password.length >= 12,
+                lengthExcellent: password.length >= 16,
+                lowercase: /[a-z]/.test(password),
+                uppercase: /[A-Z]/.test(password),
+                numbers: /\d/.test(password),
+                special: /[@@$!%*?&_#^()\-+=]/.test(password),
+                variety: new Set(password).size >= 8,
+                noCommon: !/(123|234|345|456|567|678|789|abc|bcd|password|admin|user)/i.test(password)
+            };
+            
+            const feedbackList = [];
+            
+            // Length check
+            if (!checks.length) {
+                feedbackList.push('❌ Need ' + (12 - password.length) + ' more characters (min 12)');
+            } else if (checks.lengthExcellent) {
+                score += 30;
+                feedbackList.push('✓ Excellent length');
+            } else {
+                score += 20;
+                feedbackList.push('✓ Good length');
+            }
+            
+            // Character type checks
+            if (checks.lowercase) {
+                score += 15;
+                feedbackList.push('✓ Contains lowercase');
+            } else {
+                feedbackList.push('❌ Add lowercase letters');
+            }
+            
+            if (checks.uppercase) {
+                score += 15;
+                feedbackList.push('✓ Contains uppercase');
+            } else {
+                feedbackList.push('❌ Add uppercase letters');
+            }
+            
+            if (checks.numbers) {
+                score += 15;
+                feedbackList.push('✓ Contains numbers');
+            } else {
+                feedbackList.push('❌ Add numbers');
+            }
+            
+            if (checks.special) {
+                score += 15;
+                feedbackList.push('✓ Contains special characters');
+            } else {
+                feedbackList.push('❌ Add special characters');
+            }
+            
+            if (checks.variety) {
+                score += 10;
+                feedbackList.push('✓ Good character variety');
+            }
+            
+            if (!checks.noCommon) {
+                score -= 20;
+                feedbackList.push('⚠ Avoid common patterns');
+            }
+            
+            // Determine strength level
+            let strength, color, bgColor;
+            score = Math.max(0, Math.min(100, score));
+            
+            if (score < 40) {
+                strength = 'Weak';
+                color = '#dc3545';
+                bgColor = 'bg-danger';
+            } else if (score < 70) {
+                strength = 'Medium';
+                color = '#ffc107';
+                bgColor = 'bg-warning';
+            } else if (score < 90) {
+                strength = 'Strong';
+                color = '#28a745';
+                bgColor = 'bg-success';
+            } else {
+                strength = 'Very Strong';
+                color = '#0d6efd';
+                bgColor = 'bg-primary';
+            }
+            
+            // Update UI
+            bar.style.width = score + '%';
+            bar.className = 'progress-bar ' + bgColor;
+            text.textContent = 'Password Strength: ' + strength + ' (' + score + '%)';
+            text.style.color = color;
+            
+            feedback.innerHTML = feedbackList.map(function(item) { return '<li>' + item + '</li>'; }).join('');
+        });
+    </script>
+    
+    <!-- Google reCAPTCHA v3 -->
+    <script src="https://www.google.com/recaptcha/api.js?render=@siteKey"></script>
+    <script>
+        let recaptchaExecuted = false;
+        
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            // If reCAPTCHA hasn't been executed yet, prevent submission and execute it
+            if (!recaptchaExecuted) {
+                e.preventDefault();
+                
+                grecaptcha.ready(function() {
+                    grecaptcha.execute('@siteKey', {action: 'register'}).then(function(token) {
+                        document.getElementById('recaptchaToken').value = token;
+                        recaptchaExecuted = true;
+                        // Resubmit the form now that token is set
+                        document.getElementById('registerForm').submit();
+                    });
+                });
+            }
+            // If reCAPTCHA has been executed, allow normal submission
+        });
+    </script>
+}

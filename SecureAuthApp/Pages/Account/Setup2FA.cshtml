@@ -1,0 +1,190 @@
+@page
+@model SecureAuthApp.Pages.Account.Setup2FAModel
+@{
+    ViewData["Title"] = "Setup Two-Factor Authentication";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-lock"></i> Setup Two-Factor Authentication (2FA)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle"></i> @Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.ShowVerificationForm)
+                    {
+                        <div class="mb-4">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i>
+                                <strong>Scan this QR code with your authenticator app</strong> (Google Authenticator, Microsoft Authenticator, Authy, etc.)
+                            </div>
+
+                            <!-- QR Code Display -->
+                            <div class="text-center mb-4">
+                                <div class="qr-code-container p-4 bg-light rounded">
+                                    <img id="qrCodeImage" 
+                                         src="@Model.Input.QrCodeUrl" 
+                                         alt="2FA QR Code" 
+                                         class="img-fluid" 
+                                         style="max-width: 250px;"
+                                         onerror="document.getElementById('qrCodeError').style.display='block';this.style.display='none';" />
+                                    <div id="qrCodeError" style="display:none;" class="alert alert-danger">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        QR code failed to load. Please use the manual entry code below.
+                                    </div>
+                                </div>
+                                <p class="mt-3 text-muted">
+                                    <strong>Can't scan? Enter this key manually:</strong> <br />
+                                    <code class="bg-light p-2 rounded fs-6">@Model.Input.SecretKey</code>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="copySecretKey()">
+                                        <i class="bi bi-clipboard"></i> Copy
+                                    </button>
+                                </p>
+                            </div>
+
+                            <!-- Backup Codes -->
+                            <div class="alert alert-warning">
+                                <h6><i class="bi bi-key"></i> Backup Codes</h6>
+                                <p class="mb-2">Save these backup codes in a secure location. You can use them to access your account if you lose your authenticator device.</p>
+                                <div class="backup-codes bg-white p-3 rounded border">
+                                    <div class="row">
+                                        @for (int i = 0; i < Model.Input.BackupCodes.Count; i++)
+                                        {
+                                            <div class="col-6 mb-2">
+                                                <code>@Model.Input.BackupCodes[i]</code>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="printBackupCodes()">
+                                    <i class="bi bi-printer"></i> Print Codes
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="copyBackupCodes()">
+                                    <i class="bi bi-clipboard"></i> Copy All
+                                </button>
+                            </div>
+
+                            <!-- Verification Form -->
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5><i class="bi bi-check2-square"></i> Verify Setup</h5>
+                                    <p>Enter the 6-digit code from your authenticator app to complete setup:</p>
+
+                                    <form method="post">
+                                        <div class="mb-3">
+                                            <label asp-for="Input.VerificationCode" class="form-label">Verification Code</label>
+                                            <input asp-for="Input.VerificationCode" 
+                                                   class="form-control form-control-lg text-center" 
+                                                   placeholder="000000" 
+                                                   maxlength="6"
+                                                   style="font-size: 2rem; letter-spacing: 0.5rem;"
+                                                   autofocus />
+                                            <span asp-validation-for="Input.VerificationCode" class="text-danger"></span>
+                                        </div>
+
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-shield-check"></i> Verify and Enable 2FA
+                                            </button>
+                                            <a asp-page="/Account/Dashboard" class="btn btn-outline-secondary">
+                                                <i class="bi bi-x-circle"></i> Cancel
+                                            </a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3">Generating QR code...</p>
+                        </div>
+                    }
+
+                    <!-- Information -->
+                    <div class="mt-4">
+                        <h6><i class="bi bi-info-circle"></i> What is Two-Factor Authentication?</h6>
+                        <p class="text-muted small">
+                            Two-Factor Authentication (2FA) adds an extra layer of security to your account. 
+                            After entering your password, you'll need to enter a 6-digit code from your authenticator app. 
+                            This ensures that only you can access your account, even if someone knows your password.
+                        </p>
+                        
+                        <h6 class="mt-3"><i class="bi bi-phone"></i> Supported Authenticator Apps</h6>
+                        <ul class="text-muted small">
+                            <li>Google Authenticator (Android / iOS)</li>
+                            <li>Microsoft Authenticator (Android / iOS)</li>
+                            <li>Authy (Android / iOS / Desktop)</li>
+                            <li>1Password (Cross-platform)</li>
+                            <li>Any TOTP-compatible app</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function copySecretKey() {
+            const secretKey = '@Model.Input.SecretKey';
+            navigator.clipboard.writeText(secretKey).then(() => {
+                alert('Secret key copied to clipboard!');
+            });
+        }
+
+        function copyBackupCodes() {
+            const codes = @Html.Raw(Json.Serialize(Model.Input.BackupCodes));
+            const text = codes.join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Backup codes copied to clipboard!');
+            });
+        }
+
+        function printBackupCodes() {
+            const codes = @Html.Raw(Json.Serialize(Model.Input.BackupCodes));
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>2FA Backup Codes</title>');
+            printWindow.document.write('<style>body { font-family: monospace; padding: 20px; } .code { padding: 10px; margin: 5px; border: 1px solid #ccc; }</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<h2>Two-Factor Authentication Backup Codes</h2>');
+            printWindow.document.write('<p>Keep these codes in a secure location. Each code can be used once.</p>');
+            codes.forEach(code => {
+                printWindow.document.write('<div class="code">' + code + '</div>');
+            });
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Auto-format verification code input
+        document.querySelector('input[name="Input.VerificationCode"]')?.addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
+}

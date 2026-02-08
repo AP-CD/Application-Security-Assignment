@@ -1,0 +1,308 @@
+@page
+@model SecureAuthApp.Pages.Account.DashboardModel
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            @if (TempData["LoginSuccess"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill"></i> @TempData["LoginSuccess"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["MultipleSessionWarning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i> @TempData["MultipleSessionWarning"]
+                    <br/>
+                    <a asp-page="/Account/Sessions" class="alert-link">View and manage your active sessions</a>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">
+                        <i class="bi bi-person-circle"></i> Member Dashboard
+                    </h2>
+                    <a asp-page="/Account/Logout" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div class="alert alert-info mb-4" role="alert">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <strong>Secure Display:</strong> All sensitive information below has been decrypted from the database for your viewing. 
+                        Your data is encrypted at rest using AES-256 encryption.
+                    </div>
+
+                    <div class="row">
+                        <!-- Personal Information Section -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary bg-opacity-10">
+                                    <h5 class="mb-0"><i class="bi bi-person-fill"></i> Personal Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="fw-bold" style="width: 40%;">
+                                                    <i class="bi bi-shield-lock text-warning"></i> First Name:
+                                                </td>
+                                                <td>@Model.FirstName</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    <i class="bi bi-shield-lock text-warning"></i> Last Name:
+                                                </td>
+                                                <td>@Model.LastName</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    <i class="bi bi-shield-lock text-warning"></i> Gender:
+                                                </td>
+                                                <td>@Model.Gender</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    <i class="bi bi-shield-lock text-warning"></i> NRIC:
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-danger">SENSITIVE</span>
+                                                    <span class="ms-2">@Model.NRIC</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">
+                                                    <i class="bi bi-shield-lock text-warning"></i> Date of Birth:
+                                                </td>
+                                                <td>@Model.DateOfBirth</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Information Section -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-success bg-opacity-10">
+                                    <h5 class="mb-0"><i class="bi bi-envelope-fill"></i> Account Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="fw-bold" style="width: 45%;">Email Address:</td>
+                                                <td>@Model.Email</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Registration Date:</td>
+                                                <td>@Model.RegistrationDate.ToString("MMMM dd, yyyy")</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Account Age:</td>
+                                                <td>@((DateTime.Now - Model.RegistrationDate).Days) days</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Password:</td>
+                                                <td>
+                                                    <span class="badge bg-success">
+                                                        <i class="bi bi-lock-fill"></i> Protected (Hashed)
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resume Section -->
+                    @if (!string.IsNullOrEmpty(Model.ResumePath))
+                    {
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info bg-opacity-10">
+                                        <h5 class="mb-0"><i class="bi bi-file-earmark-text-fill"></i> Resume</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <a asp-page-handler="DownloadResume" class="btn btn-outline-info">
+                                            <i class="bi bi-download"></i> Download Resume
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Who Am I Section -->
+                    @if (!string.IsNullOrEmpty(Model.WhoAmI))
+                    {
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning bg-opacity-10">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-shield-lock text-warning"></i> 
+                                            <i class="bi bi-chat-quote-fill"></i> Who Am I
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-0">@Model.WhoAmI</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Security Information -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card border-dark">
+                                <div class="card-header bg-dark text-white">
+                                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Security Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3 mb-md-0">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="bi bi-shield-lock-fill text-warning display-4"></i>
+                                                <h6 class="mt-2 mb-1">Data Encryption</h6>
+                                                <small class="text-muted">AES-256 Encryption</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3 mb-md-0">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="bi bi-key-fill text-primary display-4"></i>
+                                                <h6 class="mt-2 mb-1">Password Security</h6>
+                                                <small class="text-muted">PBKDF2 Hashing (100k iterations)</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="bi bi-database-lock text-success display-4"></i>
+                                                <h6 class="mt-2 mb-1">Secure Storage</h6>
+                                                <small class="text-muted">Encrypted at Rest</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="bi bi-clock-history text-info display-4"></i>
+                                                <h6 class="mt-2 mb-1">Session Management</h6>
+                                                <small class="text-muted">30-min timeout</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2FA Status Section -->
+                                    <div class="row mt-3">
+                                        <div class="col-md-12">
+                                            <div class="card @(Model.Is2FAEnabled ? "border-success" : "border-warning")">
+                                                <div class="card-body">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-md-8">
+                                                            <h6 class="mb-2">
+                                                                <i class="bi bi-shield-@(Model.Is2FAEnabled ? "check" : "exclamation") @(Model.Is2FAEnabled ? "text-success" : "text-warning")"></i>
+                                                                Two-Factor Authentication (2FA)
+                                                            </h6>
+                                                            @if (Model.Is2FAEnabled)
+                                                            {
+                                                                <p class="text-success mb-0">
+                                                                    <i class="bi bi-check-circle-fill"></i> 
+                                                                    <strong>Enabled</strong> - Your account is protected with an extra layer of security
+                                                                </p>
+                                                                @if (Model.RemainingBackupCodes.HasValue)
+                                                                {
+                                                                    <small class="text-muted">
+                                                                        @Model.RemainingBackupCodes backup codes remaining
+                                                                    </small>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <p class="text-warning mb-0">
+                                                                    <i class="bi bi-exclamation-triangle-fill"></i> 
+                                                                    <strong>Not Enabled</strong> - Enable 2FA to add an extra layer of protection
+                                                                </p>
+                                                            }
+                                                        </div>
+                                                        <div class="col-md-4 text-end">
+                                                            @if (Model.Is2FAEnabled)
+                                                            {
+                                                                <a asp-page="/Account/Disable2FA" class="btn btn-warning btn-sm">
+                                                                    <i class="bi bi-shield-x"></i> Disable 2FA
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a asp-page="/Account/Setup2FA" class="btn btn-success btn-sm">
+                                                                    <i class="bi bi-shield-plus"></i> Enable 2FA
+                                                                </a>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-warning mt-3 mb-0" role="alert">
+                                        <strong><i class="bi bi-exclamation-triangle-fill"></i> Security Notice:</strong>
+                                        <ul class="mb-0 mt-2">
+                                            <li>Fields marked with <i class="bi bi-shield-lock text-warning"></i> are encrypted in the database</li>
+                                            <li>Your NRIC is encrypted using AES-256 with unique initialization vectors</li>
+                                            <li>Your password is hashed and cannot be recovered (only reset)</li>
+                                            <li>All data transmission uses HTTPS encryption</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a asp-page="/Account/AuditLog" class="btn btn-outline-info me-2">
+                            <i class="bi bi-clipboard-data"></i> View Activity Log
+                        </a>
+                        <a asp-page="/Account/Sessions" class="btn btn-outline-warning me-2">
+                            <i class="bi bi-display"></i> Manage Sessions
+                        </a>
+                        <a asp-page="/Account/ChangePassword" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-shield-lock"></i> Change Password
+                        </a>
+                        <a asp-page="/Index" class="btn btn-outline-secondary me-2">
+                            <i class="bi bi-house-fill"></i> Home
+                        </a>
+                        <a asp-page="/Account/Logout" class="btn btn-danger">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bi {
+        margin-right: 5px;
+    }
+</style>

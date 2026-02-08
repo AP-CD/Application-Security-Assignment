@@ -1,0 +1,89 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center mt-5">
+    @if (TempData["LoginSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["LoginSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["LogoutSuccess"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle-fill"></i> @TempData["LogoutSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.UserEmail))
+    {
+        <h1 class="display-4">Welcome, @Model.UserEmail!</h1>
+        <p class="lead">You are successfully logged in.</p>
+        <div class="mt-4">
+            <a asp-page="/Account/Dashboard" class="btn btn-primary btn-lg me-2">
+                <i class="bi bi-speedometer2"></i> View Dashboard
+            </a>
+            <a href="/Account/Logout" class="btn btn-outline-danger">Logout</a>
+        </div>
+    }
+    else
+    {
+        <h1 class="display-4">Welcome to Ace Job Agency</h1>
+        <p class="lead">Your trusted partner for career opportunities. Join our secure membership service today!</p>
+        
+        <div class="row mt-5 justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4">🔐 Security Features</h3>
+                        <div class="row text-start">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">✅ <strong>Strong Password Requirements</strong></li>
+                                    <li class="mb-2 text-muted ps-4">• Minimum 12 characters</li>
+                                    <li class="mb-2 text-muted ps-4">• Uppercase, lowercase, numbers, special chars</li>
+                                    <li class="mb-2 text-muted ps-4">• Real-time strength indicator</li>
+                                    <li class="mb-2 text-muted ps-4">• Both client & server validation</li>
+                                    
+                                    <li class="mb-2 mt-3">✅ <strong>Data Encryption</strong></li>
+                                    <li class="mb-2 text-muted ps-4">• AES-256 encryption</li>
+                                    <li class="mb-2 text-muted ps-4">• All sensitive data encrypted at rest</li>
+                                    <li class="mb-2 text-muted ps-4">• Unique encryption keys per field</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">✅ <strong>Password Protection</strong></li>
+                                    <li class="mb-2 text-muted ps-4">• PBKDF2 hashing</li>
+                                    <li class="mb-2 text-muted ps-4">• 100,000 iterations</li>
+                                    <li class="mb-2 text-muted ps-4">• Unique salt per password</li>
+                                    
+                                    <li class="mb-2 mt-3">✅ <strong>Encrypted Fields</strong></li>
+                                    <li class="mb-2 text-muted ps-4">• First Name, Last Name</li>
+                                    <li class="mb-2 text-muted ps-4">• Gender, Date of Birth</li>
+                                    <li class="mb-2 text-muted ps-4">• NRIC (National ID)</li>
+                                    <li class="mb-2 text-muted ps-4">• Personal description</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">
+                <i class="bi bi-person-plus-fill"></i> Register
+            </a>
+            <a asp-page="/Account/Login" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+        </div>
+    }
+</div>
